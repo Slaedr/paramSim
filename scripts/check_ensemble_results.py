@@ -204,6 +204,11 @@ def main() -> None:
             "(requires --delete-failed)"
         ),
     )
+    parser.add_argument(
+        '-v', "--verbose",
+        action="store_true",
+        help="Verbose; list IDs of all failed simulations",
+    )
     args = parser.parse_args()
     if args.renumber_dirs and not args.delete_failed:
         parser.error("--renumber-dirs requires --delete-failed")
@@ -253,23 +258,25 @@ def main() -> None:
             f"{runtimes.max():.3f}"
         )
 
-    for row in H[failed]:
-        sim_id = int(row["sim_id"])
-        simulation_dir = find_simulation_directory(
-            ensemble_dir,
-            sim_id,
-        )
-        case_params = simulation_dir / "case_params.txt"
-        stderr = simulation_dir / "run_case_0.err"
-        print(
-            f"simulation {sim_id} failed: "
-            f"return_code={int(row['return_code'])}; "
-            f"simulation_dir={path_with_status(simulation_dir)}; "
-            f"case_params={path_with_status(case_params)}; "
-            f"stderr={path_with_status(stderr)}"
-        )
-        if args.delete_failed:
-            delete_simulation_directory(simulation_dir, ensemble_dir)
+    if args.verbose or args.delete_failed:
+        for row in H[failed]:
+            sim_id = int(row["sim_id"])
+            simulation_dir = find_simulation_directory(
+                ensemble_dir,
+                sim_id,
+            )
+            case_params = simulation_dir / "case_params.txt"
+            stderr = simulation_dir / "run_case_0.err"
+            if args.verbose:
+                print(
+                    f"simulation {sim_id} failed: "
+                    f"return_code={int(row['return_code'])}; "
+                    f"simulation_dir={path_with_status(simulation_dir)}; "
+                    f"case_params={path_with_status(case_params)}; "
+                    f"stderr={path_with_status(stderr)}"
+                )
+            if args.delete_failed:
+                delete_simulation_directory(simulation_dir, ensemble_dir)
 
     if args.renumber_dirs and not renumber_simulation_directories(
         ensemble_dir
