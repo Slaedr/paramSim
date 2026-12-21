@@ -189,9 +189,9 @@ def find_history(root):
     return list(root.glob("paramsim_history_*.npy"))
 
 
-def run_checker(root):
+def run_checker(root, *args):
     return subprocess.run(
-        [sys.executable, str(CHECKER), str(root)],
+        [sys.executable, str(CHECKER), str(root), *args],
         capture_output=True,
         text=True,
         check=False,
@@ -288,7 +288,7 @@ class StubDrivenEnsembleTests(unittest.TestCase):
     def test_results_checker_reports_the_recorded_failures(self):
         self.run_and_load_history(fail_ids=(1, 3))
 
-        result = run_checker(self.root)
+        result = run_checker(self.root, "-v")
 
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("failed: 2", result.stdout)

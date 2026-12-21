@@ -118,7 +118,7 @@ class CheckEnsembleResultsTests(unittest.TestCase):
             )
 
             result = run_checker(
-                root, "--ensemble-dir", "results"
+                root, "--ensemble-dir", "results", "-v"
             )
 
             self.assertEqual(result.returncode, 1)
